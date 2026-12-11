@@ -1,27 +1,29 @@
-# VOXERA final visual redesign QA
+# VOXERA living-ocean transformation QA
 
-## Production build
+Updated: 2026-12-12
 
-- `corepack pnpm build` completed successfully on 2026-12-12.
-- TypeScript check passed and Vite created the production bundle plus offline ZIP.
-- Initial application bundle: 208.77 kB minified (65.65 kB gzip).
-- Lazy analytics scene bundle: 493.14 kB (168.91 kB gzip).
+## Implemented
 
-## Browser checks
+- Added a distinct cinematic landing screen with a VOXERA dive action and a monumental ocean gate.
+- Replaced the seven isolated visible WebGL canvases with one persistent ocean canvas. Its camera travels through the seven CRM worlds while HTML overlays provide the existing CRM copy, charts, labels and controls.
+- Added different structural compositions for the vision gate, student profile reef, twin learner/tutor current, automation engine, illustrative skill-demand observatory, rising implementation route and governance hub.
+- Linked the environments with a luminous current and underwater particulate fields, seabed platforms, depth fog, water-toned materials, lime highlights and shadows.
+- Added scroll-driven scene transitions, drag orbit, pan and zoom controls, selected-node camera approach and object detail readouts.
+- Preserved illustrative-only chart values and unavailable live-data states. Analytics filters constrain the visualization without generating CRM results.
+- Updated PDF/PPTX capture code to capture the complete 3D presentation composition.
 
-- Seven presentation scenes were inspected at desktop size (1440x900); final platform scene was spot-checked after the latest layout adjustment.
-- Mobile viewport check at 390x844: document width remained 390px with no horizontal page overflow. This was checked on the platform scene; a full seven-scene mobile visual pass was not completed.
-- Browser console returned no warnings or errors during the final platform/mobile check.
-- Analytics Engineering filter showed the explicit no-source-breakdown state. Analytics values remain marked as supplied illustration; operational KPIs remain unavailable without CRM records.
+## Verified
 
-## Export checks
+- `corepack pnpm check`: passed.
+- `corepack pnpm build`: passed TypeScript and Vite; produced `dist/voxera-offline.zip` (1,596,060 bytes).
+- Offline package: independently extracted to the git-ignored `offline-validation-living-ocean-20261212` folder and served with Python's static HTTP server. The page, entry JS, stylesheet, lazy ocean scene module and local logo each returned HTTP 200.
+- Initial app entry: 211.40 kB minified / 66.47 kB gzip. ECharts and export libraries are split. The optional legacy 3D model panel remains lazy; its `SpatialSceneCanvas` chunk is about 977 kB minified / 274.53 kB gzip and triggers Vite's 500 kB advisory.
+- `exports/voxera-offline.zip` was refreshed from the successful production build.
 
-- PDF export contains seven page objects (5,074,870 bytes). Its pages are generated from static WebGL captures. A PDF renderer was unavailable for a final pixel-level review.
-- PPTX archive integrity passed; it contains seven slides and eight media assets.
-- Offline ZIP archive integrity passed. It was extracted into a temporary folder and served independently from a Python static server: `index.html` returned HTTP 200 and the app bundle returned HTTP 200.
-- Updated deliverables are in `exports/`.
+## Pending verification
 
-## Remaining limitation
+- Browser visual review, interaction regression, desktop/mobile screenshots, and console review were not run in this turn. The in-app browser is under a pending Vercel authentication handoff, so I did not take control of it.
+- PDF and PPTX files have not been recaptured and visually checked after the new environment. Their paths remain `exports/voxera-crm-blueprint.pdf` and `exports/voxera-crm-blueprint.pptx`.
+- Vercel deployment remains unauthenticated. The CLI previously reported that it was logged out and the authentication handoff is still pending.
 
-- Vite reports that the lazy `SpatialSceneCanvas` chunk is 973.63 kB minified (273.53 kB gzip), over its 500 kB warning threshold. It is code-split from the initial download, but further Three.js chunk splitting is still warranted.
-- WebGL can be unavailable on constrained devices; accessible section content remains available below each canvas.
+No live CRM metrics or operational outcomes were fabricated.

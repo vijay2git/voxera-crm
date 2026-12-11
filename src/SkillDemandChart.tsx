@@ -39,12 +39,12 @@ export default function SkillDemandChart({ data, scope, selectedSkill, onSelect 
       animationDuration: 450,
       animationDurationUpdate: 520,
       animationEasingUpdate: 'cubicOut',
-      grid: { left: 102, right: 24, top: 8, bottom: 22 },
-      xAxis: { type: 'value', min: 0, max: 100, axisLabel: { color: '#a6b6d1', fontSize: 9 }, splitLine: { lineStyle: { color: 'rgba(166,182,209,.12)' } }, axisLine: { show: false }, axisTick: { show: false } },
-      yAxis: { type: 'category', inverse: true, data: visible.map((item) => item.name), axisLabel: { color: '#f4f6ef', fontSize: 10 }, axisLine: { show: false }, axisTick: { show: false } },
-      tooltip: { trigger: 'item', backgroundColor: '#07152f', borderColor: 'rgba(227,243,62,.45)', textStyle: { color: '#f4f6ef', fontSize: 11 }, formatter: (params: any) => `${params.name}<br/><b>${params.value}</b> illustrative requests<br/><small>Supplied example; not live CRM data</small>` },
-      series: [{ type: 'bar', data: visible.map((item) => ({ name: item.name, value: item.value, itemStyle: { color: selectedSkill === item.name ? '#f4f6ef' : '#e3f33e', borderRadius: [0, 3, 3, 0], shadowBlur: selectedSkill === item.name ? 12 : 0, shadowColor: '#e3f33e' } })), barWidth: 14, showBackground: true, backgroundStyle: { color: 'rgba(166,182,209,.07)', borderRadius: [0, 3, 3, 0] }, label: { show: true, position: 'right', color: '#e3f33e', fontSize: 10, formatter: '{c}' }, emphasis: { focus: 'self', itemStyle: { color: '#f4f6ef' } } }],
-      graphic: visible.length === 0 ? [{ type: 'text', left: 'center', top: 'middle', style: { text: 'No source breakdown for this filter.\nConnect CRM records to render results.', fill: '#a6b6d1', font: '12px Inter, sans-serif', textAlign: 'center', lineHeight: 20 } }] : [],
+      grid: { left: 142, right: 34, top: 12, bottom: 28 },
+      xAxis: { type: 'value', min: 0, max: 100, axisLabel: { color: '#a6b6d1', fontSize: 12 }, splitLine: { lineStyle: { color: 'rgba(166,182,209,.12)' } }, axisLine: { show: false }, axisTick: { show: false } },
+      yAxis: { type: 'category', inverse: true, data: visible.map((item) => item.name), axisLabel: { color: '#f4f6ef', fontSize: 13 }, axisLine: { show: false }, axisTick: { show: false } },
+      tooltip: { trigger: 'item', backgroundColor: '#07152f', borderColor: 'rgba(227,243,62,.45)', textStyle: { color: '#f4f6ef', fontSize: 14 }, formatter: (params: any) => `${params.name}<br/><b>${params.value}</b> illustrative requests<br/><small>Supplied example; not live CRM data</small>` },
+      series: [{ type: 'bar', data: visible.map((item) => ({ name: item.name, value: item.value, itemStyle: { color: selectedSkill === item.name ? '#f4f6ef' : '#e3f33e', borderRadius: [0, 3, 3, 0], shadowBlur: selectedSkill === item.name ? 12 : 0, shadowColor: '#e3f33e' } })), barWidth: 18, showBackground: true, backgroundStyle: { color: 'rgba(166,182,209,.07)', borderRadius: [0, 3, 3, 0] }, label: { show: true, position: 'right', color: '#e3f33e', fontSize: 13, formatter: '{c}' }, emphasis: { focus: 'self', itemStyle: { color: '#f4f6ef' } } }],
+      graphic: visible.length === 0 ? [{ type: 'text', left: 'center', top: 'middle', style: { text: 'No source breakdown for this filter.\nConnect CRM records to render results.', fill: '#a6b6d1', font: '14px Inter, sans-serif', textAlign: 'center', lineHeight: 22 } }] : [],
     }, { notMerge: true, lazyUpdate: true });
   }, [visible, selectedSkill]);
 

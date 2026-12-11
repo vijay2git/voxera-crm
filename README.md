@@ -1,6 +1,6 @@
-﻿# VOXERA CRM spatial presentation
+﻿# VOXERA CRM / The Living Ocean
 
-A React 18, TypeScript and Vite presentation with one active spatial canvas, seven navigable scenes (a cover plus six CRM sections), interactive 3D models, and illustrative analytics.
+VOXERA is a React 18, TypeScript and Vite presentation with a separate cinematic landing page and one continuous Three.js / React Three Fiber ocean route through seven CRM worlds. The existing CRM explanations, interactions, charts and exports remain available as readable HTML overlays.
 
 ## Run it
 
@@ -20,28 +20,25 @@ corepack pnpm build
 corepack pnpm preview
 ```
 
-The production build runs the TypeScript check, creates the production app in `dist/`, and generates `dist/voxera-offline.zip`. The presentation Export menu provides:
+The production build runs TypeScript, creates the app in `dist/`, and writes `dist/voxera-offline.zip`. The export menu provides a seven-page PDF, a seven-slide static PowerPoint, and an offline production bundle. PDF and PowerPoint slides are raster captures of the live presentation, not editable 3D shapes.
 
-- **Export PDF**: seven pages using static captures of the WebGL scenes.
-- **Export PowerPoint**: seven static 16:9 scene images. The scene artwork is rasterized, not individually editable PowerPoint shapes.
-- **Download Offline**: a self-contained production ZIP with bundled app assets, fonts, local logo and manifest.
+To use the offline package, extract it and serve the extracted folder with `python -m http.server 8000`, then open `http://localhost:8000`.
 
-To verify the offline package, extract it and run `python -m http.server 8000` from the extracted folder, then open `http://localhost:8000`.
+## The experience
 
-## Rendering and navigation
-
-- Each section has an interactive Three.js / React Three Fiber scene with orbit, camera controls, hover and node selection. When WebGL is unavailable, section information remains accessible below the scene.
-- Performance Intelligence uses ECharts for the supplied illustrative skill-request values. Operational metrics remain unavailable until CRM records are connected.
-- Use previous/next controls, the scene menu, minimap, keyboard, mouse wheel or touch to move between sections. Free mode allows dragging the presentation canvas; the 3D Model panel controls the active scene.
-- Select a student domain, journey stage, automation, KPI, rollout stage or review cadence to inspect details.
+- The landing view presents a cinematic ocean gate before the user dives in.
+- A single WebGL canvas follows a connected route through seven CRM compositions: the vision gate, student profile reef, paired learner/tutor current, automation engine, skill-demand observatory, implementation ascent, and governance heart.
+- Each world has its own architecture, materials, atmospheric particles and illuminated CRM nodes. Drag to orbit, pan with the controls, select active-world nodes to approach them, or use scroll / navigation controls to move through the route.
+- HTML overlays carry the CRM descriptions, charts, labels and controls. The supplied skill-request values are illustrative. Live operational metrics and unsupported breakdowns remain unavailable.
+- Pause Motion and reduced-motion preferences control animated scene motion. If WebGL is unavailable, CRM information remains accessible.
 
 ## Data note
 
-Python 88, Design 66, Video editing 53 and Data analytics 39 are supplied illustrative skill-request values, not live results. No operational KPI values are invented. Filters select a demonstration scope and do not imply that the illustrative values change. Airtable remains an option to evaluate, not a confirmed platform decision.
+Python 88, Design 66, Video Editing 53 and Data Analytics 39 are supplied illustrative skill-request values, not live results. Filters do not invent operational values. Airtable remains an option to evaluate, not a confirmed platform decision.
 
-## Reviewed deliverables
+## Deliverables
 
-- `exports/voxera-crm-blueprint.pdf` - seven-page presentation export.
-- `exports/voxera-crm-blueprint.pptx` - seven-slide static presentation export.
-- `exports/voxera-offline.zip` - offline production bundle.
-- `FINAL_VISUAL_REDESIGN_QA.md` - final build, browser and export QA summary.
+- `exports/voxera-crm-blueprint.pdf` — previously generated seven-page presentation.
+- `exports/voxera-crm-blueprint.pptx` — previously generated seven-slide static presentation.
+- `exports/voxera-offline.zip` — latest production bundle.
+- `FINAL_VISUAL_REDESIGN_QA.md` — build and offline-package verification record.

@@ -20,7 +20,7 @@ const domainNodes: SpatialNode[] = domains.map((item) => ({
 }));
 
 export const spatialModels: SpatialModelDefinition[] = [
-  { title: 'CAMPUS LEARNING NETWORK', center: 'ONE STUDENT', layout: 'orbit', nodes: domainNodes },
+  { title: 'VOXERA', center: 'ONE STUDENT', layout: 'orbit', nodes: domainNodes },
   { title: 'STUDENT MASTER RECORD', center: 'SINGLE IDENTITY', layout: 'architecture', nodes: [...domainNodes, ...relatedRecords.map((item) => ({ id: `record-${item.name}`, label: item.name, detail: `${item.fields}. ${item.purpose}`, color: '#a6b6d1' }))] },
   { title: 'LEARNER + TUTOR JOURNEYS', center: 'MATCH + SESSION', layout: 'journey', nodes: [
     ...learnerJourney.map((item) => ({ id: `learner-${item.id}`, label: item.label, detail: `${item.title}. ${item.crm}`, lane: 'learner' as const })),

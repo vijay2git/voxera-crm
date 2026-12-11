@@ -57,8 +57,8 @@ export const kpis: Kpi[] = [
 export const skillDemand = [
   { name: 'Python', value: 88 },
   { name: 'Design', value: 66 },
-  { name: 'Video editing', value: 53 },
-  { name: 'Data analytics', value: 39 },
+  { name: 'Video Editing', value: 53 },
+  { name: 'Data Analytics', value: 39 },
 ];
 
 export const dashboardViews = [

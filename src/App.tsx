@@ -15,6 +15,7 @@ import type { SpatialNode } from './model-data';
 import type { CameraActions } from './SpatialSceneCanvas';
 
 const SpatialSceneCanvas = lazy(() => import('./SpatialSceneCanvas'));
+const OceanWorldCanvas = lazy(() => import('./OceanWorldCanvas'));
 const SkillDemandChart = lazy(() => import('./SkillDemandChart'));
 
 type Point = { x: number; y: number };
@@ -331,7 +332,7 @@ function GovernanceZone() {
 }
 
 const sceneNarratives = [
-  'One student identity anchors five connected data domains.',
+  'THE FUTURE OF INTELLIGENT CAMPUS. One student identity anchors five connected learning and teaching domains.',
   'Explore the master record, its five domains and linked activity layers.',
   'Learner demand and tutor capacity converge at matching and session delivery.',
   'Events move through rules, coordinator review and exception handling.',
@@ -340,11 +341,9 @@ const sceneNarratives = [
   'Connect process owners to a weekly, monthly and semester-end review rhythm.',
 ];
 
-function SceneHero({ scene, interactive }: { scene: number; interactive: boolean }) {
+function SceneHero({ scene, interactive, selectedNode, cameraActions }: { scene: number; interactive: boolean; selectedNode: SpatialNode | null; cameraActions: React.MutableRefObject<CameraActions | null> }) {
   const baseModel = spatialModels[scene];
   const [analyticsFilters, setAnalyticsFilters] = useState<FilterState>({ semester: 'All semesters', department: 'All departments', skill: 'All skills', role: 'All roles' });
-  const [selected, setSelected] = useState<SpatialNode | null>(null);
-  const cameraActions = useRef<CameraActions | null>(null);
   useEffect(() => {
     const listen = (event: Event) => setAnalyticsFilters((event as CustomEvent<FilterState>).detail);
     window.addEventListener('voxera:analytics-filters', listen);
@@ -355,19 +354,13 @@ function SceneHero({ scene, interactive }: { scene: number; interactive: boolean
     ? { ...baseModel, center: unavailableScope ? 'NO SOURCE BREAKDOWN' : baseModel.center, nodes: unavailableScope ? [] : baseModel.nodes.filter((node) => analyticsFilters.skill === 'All skills' || node.id === analyticsFilters.skill) }
     : baseModel;
   const narrative = unavailableScope ? 'No source breakdown exists for the selected scope. Sample volumes remain illustrative and are not transformed into live results.' : sceneNarratives[scene];
-  useEffect(() => { setSelected(null); }, [scene]);
-  useEffect(() => { setSelected(null); }, [analyticsFilters]);
+  const selected = selectedNode && model.nodes.some((node) => node.id === selectedNode.id) ? selectedNode : null;
   return <section className={`scene-hero scene-hero-${scene}`} aria-label={`Interactive 3D scene: ${model.title}`}>
     <div className="scene-hero-stage">
-      {interactive
-        ? <Suspense fallback={<div className="webgl-fallback">Assembling the 3D scene...</div>}>
-            <SpatialSceneCanvas model={model} selected={selected?.id ?? null} onSelect={setSelected} actionsRef={cameraActions} />
-          </Suspense>
-        : <div className="scene-inactive" aria-hidden="true"><span>VOXERA / SPATIAL SYSTEM</span><b>{String(scene).padStart(2, '0')}</b></div>}
-      <span className="scene-hero-stamp">WEBGL / SCENE {String(scene).padStart(2, '0')}</span>
-      <span className="scene-hero-status">{selected ? `SELECTED / ${selected.label}` : 'DRAG TO ORBIT / SELECT A NODE'}</span>
+      <span className="scene-hero-stamp">{interactive ? 'LIVING OCEAN / ACTIVE WORLD' : 'VOXERA / OCEAN ROUTE'}</span>
+      <span className="scene-hero-status">{selected ? `SELECTED / ${selected.label}` : 'DRAG TO EXPLORE / SELECT A STRUCTURE'}</span>
     </div>
-    <aside className="scene-hero-copy">
+    <aside key={`${scene}-${interactive ? 'active' : 'idle'}`} className="scene-hero-copy">
       <Eyebrow>VOXERA / {sceneNames[scene].toUpperCase()}</Eyebrow>
       <h2>{model.title}</h2>
       <p>{narrative}</p>
@@ -384,7 +377,7 @@ function SceneHero({ scene, interactive }: { scene: number; interactive: boolean
   </section>;
 }
 
-function ZoneContent({ index, onBegin, interactive }: { index: number; onBegin: () => void; interactive: boolean }) {
+function ZoneContent({ index, onBegin, interactive, selectedNode, cameraActions }: { index: number; onBegin: () => void; interactive: boolean; selectedNode: SpatialNode | null; cameraActions: React.MutableRefObject<CameraActions | null> }) {
   let content: ReactNode;
   switch (index) {
     case 0: content = <VisionZone onBegin={onBegin} />; break;
@@ -395,7 +388,7 @@ function ZoneContent({ index, onBegin, interactive }: { index: number; onBegin: 
     case 5: content = <ImplementationZone />; break;
     default: content = <GovernanceZone />;
   }
-  return <div className="zone-presentation"><SceneHero scene={index} interactive={interactive} /><div className="zone-content-detail">{content}</div></div>;
+  return <div className="zone-presentation"><SceneHero scene={index} interactive={interactive} selectedNode={selectedNode} cameraActions={cameraActions} /><div className="zone-content-detail">{content}</div></div>;
 }
 
 function MiniMap({ active, onSelect }: { active: number; onSelect: (index: number) => void }) {
@@ -418,7 +411,7 @@ function MiniMap({ active, onSelect }: { active: number; onSelect: (index: numbe
   </div>;
 }
 
-function SpatialModel({ scene, onClose }: { scene: number; onClose: () => void }) {
+function SpatialModel({ scene, onClose, motionEnabled }: { scene: number; onClose: () => void; motionEnabled: boolean }) {
   const model = spatialModels[scene];
   const [selected, setSelected] = useState<SpatialNode | null>(null);
   const cameraActions = useRef<CameraActions | null>(null);
@@ -428,7 +421,7 @@ function SpatialModel({ scene, onClose }: { scene: number; onClose: () => void }
     <div className="model-panel-head"><div><small>WEBGL / INTERACTIVE CRM SCENE {String(scene).padStart(2, '0')}</small><b>{model.title}</b></div><button onClick={() => { cameraActions.current?.reset(); setSelected(null); }} aria-label="Reset 3D camera"><RotateCcw size={14} /></button><button onClick={onClose} aria-label="Close 3D model"><X size={16} /></button></div>
     <div className="model-stage">
       <Suspense fallback={<div className="webgl-fallback">Loading the WebGL scene…</div>}>
-        <SpatialSceneCanvas model={model} selected={selected?.id ?? null} onSelect={setSelected} actionsRef={cameraActions} />
+        <SpatialSceneCanvas model={model} selected={selected?.id ?? null} onSelect={setSelected} actionsRef={cameraActions} motionEnabled={motionEnabled} />
       </Suspense>
       <div className="model-controls" aria-label="3D camera controls">
         <button onClick={() => cameraActions.current?.pan(-.3, 0)} aria-label="Pan left"><ArrowLeft size={12} /></button>
@@ -447,6 +440,9 @@ function App() {
   const [viewport, setViewport] = useState<Point>(() => ({ x: window.innerWidth, y: window.innerHeight }));
   const geometry = useMemo(() => makeGeometry(viewport.x, viewport.y), [viewport.x, viewport.y]);
   const [active, setActive] = useState(0);
+  const [entered, setEntered] = useState(false);
+  const [selectedWorldNode, setSelectedWorldNode] = useState<{ scene: number; node: SpatialNode } | null>(null);
+  const [analyticsScope, setAnalyticsScope] = useState<FilterState>({ semester: 'All semesters', department: 'All departments', skill: 'All skills', role: 'All roles' });
   const [overview, setOverview] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [camera, setCamera] = useState<Camera>(() => zoneCamera(0, makeGeometry(window.innerWidth, window.innerHeight), { x: window.innerWidth, y: window.innerHeight }));
@@ -456,6 +452,7 @@ function App() {
   const [busyExport, setBusyExport] = useState('');
   const [exportError, setExportError] = useState('');
   const [motionPaused, setMotionPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const transitionLock = useRef(false);
   const timer = useRef<number | undefined>(undefined);
@@ -464,16 +461,28 @@ function App() {
   const touchStart = useRef<Point | null>(null);
   const dragStart = useRef<{ point: Point; camera: Camera } | null>(null);
   const reducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const oceanCameraActions = useRef<CameraActions | null>(null);
   const worldWidth = geometry.worldWidth;
   const worldHeight = geometry.worldHeight;
+  const oceanModels = useMemo(() => spatialModels.map((model, index) => {
+    if (index !== 4) return model;
+    const unavailable = analyticsScope.semester !== 'All semesters' || analyticsScope.department !== 'All departments' || analyticsScope.role !== 'All roles';
+    return { ...model, center: unavailable ? 'NO SOURCE BREAKDOWN' : model.center, nodes: unavailable ? [] : model.nodes.filter((node) => analyticsScope.skill === 'All skills' || node.id === analyticsScope.skill) };
+  }), [analyticsScope]);
 
   useEffect(() => {
     const resize = () => setViewport({ x: window.innerWidth, y: window.innerHeight });
     window.addEventListener('resize', resize);
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onMotionChange = () => { reducedMotion.current = media.matches; };
+    const onMotionChange = () => { reducedMotion.current = media.matches; setPrefersReducedMotion(media.matches); };
     media.addEventListener('change', onMotionChange);
     return () => { window.removeEventListener('resize', resize); media.removeEventListener('change', onMotionChange); window.clearTimeout(timer.current); };
+  }, []);
+
+  useEffect(() => {
+    const listen = (event: Event) => setAnalyticsScope((event as CustomEvent<FilterState>).detail);
+    window.addEventListener('voxera:analytics-filters', listen);
+    return () => window.removeEventListener('voxera:analytics-filters', listen);
   }, []);
 
   useEffect(() => {
@@ -487,6 +496,7 @@ function App() {
     activeRef.current = next;
     overviewRef.current = false;
     setActive(next);
+    setSelectedWorldNode(null);
     setOverview(false);
     setCamera(zoneCamera(next, geometry, viewport));
     setMenuOpen(false);
@@ -500,11 +510,12 @@ function App() {
     transitionLock.current = true;
     overviewRef.current = true;
     setOverview(true);
+    oceanCameraActions.current?.overview();
     setCamera(overviewCamera(geometry, viewport));
     timer.current = window.setTimeout(() => { transitionLock.current = false; }, reducedMotion.current ? 30 : 760);
   }, [geometry, viewport]);
 
-  const focusCurrent = useCallback(() => goTo(activeRef.current), [goTo]);
+  const focusCurrent = useCallback(() => { oceanCameraActions.current?.reset(); goTo(activeRef.current); }, [goTo]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -532,7 +543,12 @@ function App() {
 
   const onWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
     const target = event.target;
+    if (!entered && event.deltaY > 24) { event.preventDefault(); setEntered(true); goTo(0); return; }
     if (target instanceof Element && target.closest('select, input, textarea, [data-wheel-lock="true"]')) return;
+    if (target instanceof Element && target.closest('.ocean-webgl')) {
+      if (Math.abs(event.deltaY) > 32) { event.preventDefault(); goTo(activeRef.current + (event.deltaY > 0 ? 1 : -1)); }
+      return;
+    }
     if (target instanceof Element && target.closest('.zone-scroll')) {
       const scroller = target.closest('.zone-scroll') as HTMLElement;
       const atTop = scroller.scrollTop <= 0;
@@ -579,7 +595,7 @@ function App() {
     touchStart.current = null;
   };
 
-  const zoomBy = (factor: number) => setCamera((current) => ({ ...current, zoom: Math.max(0.18, Math.min(1.45, current.zoom * factor)) }));
+  const zoomBy = (factor: number) => oceanCameraActions.current?.zoom(1 / factor);
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
     else await document.exitFullscreen?.();
@@ -638,7 +654,7 @@ function App() {
     transitionDuration: motionPaused || reducedMotion.current ? '1ms' : '720ms',
   };
 
-  return <div className={`presentation ${motionPaused ? 'motion-paused' : ''}`} onWheel={onWheel} onPointerDown={beginPan} onPointerMove={movePan} onPointerUp={endPan} onPointerCancel={endPan} onTouchStart={beginTouch} onTouchEnd={endTouch}>
+  return <div className={`presentation ${entered ? 'entered' : 'landing-mode'} ${motionPaused ? 'motion-paused' : ''}`} onWheel={onWheel} onPointerDown={beginPan} onPointerMove={movePan} onPointerUp={endPan} onPointerCancel={endPan} onTouchStart={beginTouch} onTouchEnd={endTouch}>
     <a className="skip-link" href="#zone-0">Skip to presentation</a>
     <div className="ambient-grid" aria-hidden="true" />
     <header className="topbar">
@@ -647,6 +663,7 @@ function App() {
       <div className="topbar-actions">
         <div className="mode-switch" role="group" aria-label="Presentation mode"><button className={mode === 'guided' ? 'active' : ''} onClick={() => setMode('guided')} title="Guided presentation mode"><Play size={12} />GUIDED</button><button className={mode === 'free' ? 'active' : ''} onClick={() => setMode('free')} title="Free pan mode"><MousePointer2 size={12} />FREE</button></div>
         <button className="icon-action motion-toggle" onClick={() => setMotionPaused(!motionPaused)} aria-label={motionPaused ? 'Resume motion' : 'Pause motion'} title={motionPaused ? 'Resume motion' : 'Pause motion'}>{motionPaused ? <Play size={16} /> : <Pause size={16} />}</button>
+        <button className="label-action return-landing" onClick={() => { setEntered(false); setSelectedWorldNode(null); goTo(0); }} title="Return to the ocean entrance"><ArrowUp size={14} /><span>EXIT DIVE</span></button>
         <button className="label-action scene-menu-launch" onClick={() => { setMenuOpen(true); setExportOpen(false); }} aria-haspopup="dialog" title="Open scene list"><Compass size={15} /><span>SCENES</span></button>
         <button className="label-action model-launch" onClick={() => setModelOpen(!modelOpen)} aria-expanded={modelOpen} title={modelOpen ? 'Close 3D model' : 'Open 3D model'}><Box size={15} /><span>3D MODEL</span></button>
         <div className="export-wrap"><button className="export-trigger" onClick={() => { setExportOpen(!exportOpen); setMenuOpen(false); }} aria-expanded={exportOpen} title="Export presentation"><Download size={15} /><span>EXPORT</span><ChevronDown size={13} /></button>
@@ -657,16 +674,21 @@ function App() {
     </header>
 
     <main className={`spatial-viewport ${mode === 'free' && !overview ? 'can-pan' : ''}`} aria-label="Spatial VOXERA presentation canvas" onDoubleClick={(event) => { if (event.target === event.currentTarget) showOverview(); }}>
+      <div className="ocean-canvas-layer" aria-label="Continuous underwater CRM world">
+        <Suspense fallback={<div className="webgl-fallback ocean-loading">Preparing the ocean world…</div>}>
+          <OceanWorldCanvas active={active} entered={entered} selected={selectedWorldNode?.scene === active ? selectedWorldNode.node.id : null} models={oceanModels} motionEnabled={!motionPaused && !prefersReducedMotion} onSelect={(scene, node) => setSelectedWorldNode({ scene, node })} actionsRef={oceanCameraActions} />
+        </Suspense>
+      </div>
       <div className="spatial-world" style={worldStyle}>
         <svg className="world-path" viewBox={`0 0 ${worldWidth} ${worldHeight}`} aria-hidden="true">
           <path d={geometry.boxes.slice(0, sceneNames.length).map((box, index) => `${index === 0 ? 'M' : 'L'} ${box.x + box.width / 2} ${box.y + box.height / 2}`).join(' ')} />
         </svg>
         {geometry.boxes.map((box, index) => <section className={`zone ${active === index ? 'active' : ''} ${index === 0 ? 'cover-zone' : ''}`} id={`zone-${index}`} key={index} aria-label={`Zone ${String(index).padStart(2, '0')}: ${sceneNames[index]}`} style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
-          <div className="zone-frame"><div className="zone-head"><span><i />{zoneKickers[index]}</span><b>{String(index).padStart(2, '0')} <small>/ {String(sceneNames.length - 1).padStart(2, '0')}</small></b></div><div className="zone-scroll" key={index}><ZoneContent index={index} onBegin={() => goTo(1)} interactive={active === index && !overview} /></div><div className="zone-foot"><span>VOXERA / CRM SYSTEM & OPERATIONS</span><span>{String(index).padStart(2, '0')} — {sceneNames[index].toUpperCase()}</span></div></div>
+          <div className="zone-frame"><div className="zone-head"><span><i />{zoneKickers[index]}</span><b>{String(index).padStart(2, '0')} <small>/ {String(sceneNames.length - 1).padStart(2, '0')}</small></b></div><div className="zone-scroll" key={index}><ZoneContent index={index} onBegin={() => { setEntered(true); goTo(1); }} interactive={active === index && !overview} selectedNode={selectedWorldNode?.scene === active ? selectedWorldNode.node : null} cameraActions={oceanCameraActions} /></div><div className="zone-foot"><span>VOXERA / CRM SYSTEM & OPERATIONS</span><span>{String(index).padStart(2, '0')} — {sceneNames[index].toUpperCase()}</span></div></div>
         </section>)}
       </div>
       {overview && <button className="overview-dismiss" onClick={focusCurrent}><span>OVERVIEW</span><b>Select a zone from the map or scene menu.</b><small>Return to focused presentation</small><X size={14} /></button>}
-      {modelOpen && <SpatialModel scene={active} onClose={() => setModelOpen(false)} />}
+      {modelOpen && <SpatialModel scene={active} onClose={() => setModelOpen(false)} motionEnabled={!motionPaused && !prefersReducedMotion} />}
     </main>
 
     <MiniMap active={active} onSelect={goTo} />
@@ -678,6 +700,15 @@ function App() {
     <div className="camera-controls" aria-label="Camera controls"><button onClick={() => zoomBy(0.84)} aria-label="Zoom out"><Minus size={14} /></button><button onClick={showOverview} aria-label="Show overview"><Map size={14} /></button><button onClick={() => zoomBy(1.18)} aria-label="Zoom in"><Plus size={14} /></button></div>
     {mode === 'free' && !overview && <div className="pan-hint"><MousePointer2 size={12} />Drag the open canvas to pan</div>}
     <div className="progress-line"><span style={{ width: `${((active + 1) / sceneNames.length) * 100}%` }} /></div>
+
+    {!entered && <section className="landing-screen" aria-label="VOXERA ocean experience">
+      <Brand />
+      <div className="landing-copy"><p>THE LIVING OCEAN / CAMPUS CRM BLUEPRINT</p><h1>One campus.<br /><em>Endless currents.</em></h1><span>Explore a connected learning community beneath the surface.</span>
+        <button className="landing-explore" onClick={() => { setEntered(true); setSelectedWorldNode(null); goTo(0); }}>EXPLORE VOXERA <ArrowDown size={16} /></button>
+      </div>
+      <div className="landing-marker"><span>01</span><i /><b>DESCEND INTO THE CAMPUS NETWORK</b></div>
+      <div className="landing-bottom"><span>VOXERA / THE FUTURE OF INTELLIGENT CAMPUS</span><span>SCROLL TO DIVE ↓</span></div>
+    </section>}
 
           {menuOpen && <div className="scene-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}><div className="scene-dialog" role="dialog" aria-modal="true" aria-labelledby="scene-menu-title"><div className="dialog-head"><div><small>VOXERA / PRESENTATION INDEX</small><h2 id="scene-menu-title">Move through<br /><em>the system.</em></h2></div><button onClick={() => setMenuOpen(false)} aria-label="Close scene menu"><X size={18} /></button></div>{sceneNames.map((name, index) => <button className={`scene-menu-row ${active === index ? 'active' : ''}`} key={name} onClick={() => goTo(index)}><span>{String(index).padStart(2, '0')}</span><b>{name}</b><ArrowRight size={14} /></button>)}<p>Arrow keys · Space · mouse wheel · minimap</p></div></div>}
   </div>;
